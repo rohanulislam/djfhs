@@ -8,10 +8,8 @@ import com.example.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -34,11 +32,37 @@ public class AuthController {
         return ResponseEntity.ok(authService.verifyOtp(request));
     }
 
+    @PostMapping("/verify-admin")
+    public ResponseEntity<AuthResponse> verifyAdminRegistration(
+            @Valid @RequestBody VerifyOtpRequest request
+    ) {
+        return ResponseEntity.ok(authService.verifyAdminRegistration(request));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request
     ) {
         return ResponseEntity.ok(authService.login(request));
     }
-    
+
+    @PostMapping("/verify-login")
+    public ResponseEntity<AuthResponse> verifyLogin(
+            @Valid @RequestBody VerifyOtpRequest request
+    ) {
+        return ResponseEntity.ok(authService.verifyLogin(request));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<AuthResponse> logout(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return ResponseEntity.badRequest().body(AuthResponse.builder().message("Not authenticated").build());
+        }
+        return ResponseEntity.ok(authService.logout(authentication.getName()));
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<AuthResponse> handleRuntimeException(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(AuthResponse.builder().message(ex.getMessage()).build());
+    }
 }

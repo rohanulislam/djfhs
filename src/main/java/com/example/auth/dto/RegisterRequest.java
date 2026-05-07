@@ -1,5 +1,6 @@
 package com.example.auth.dto;
 
+import com.example.auth.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -26,4 +27,6 @@ public class RegisterRequest {
 
     @NotBlank(message = "Password is required")
     private String password;
+
+    private Role role; // Optional, defaults to USER if not specified or null
 }

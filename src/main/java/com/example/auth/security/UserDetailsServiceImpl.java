@@ -1,5 +1,6 @@
 package com.example.auth.security;
 
+import com.example.auth.repository.AdminRepository;
 import com.example.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,12 +13,14 @@ import org.springframework.stereotype.Service;
 public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final AdminRepository adminRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // Here we can allow login by both email and username. For simplicity, we search by email first.
         return userRepository.findByEmail(username)
-                .orElseGet(() -> userRepository.findByUsername(username)
-                        .orElseThrow(() -> new UsernameNotFoundException("User not found")));
+                .map(user -> (UserDetails) user)
+                .orElseGet(() -> adminRepository.findByEmail(username)
+                        .map(admin -> (UserDetails) admin)
+                        .orElseThrow(() -> new UsernameNotFoundException("User/Admin not found with email: " + username)));
     }
 }
